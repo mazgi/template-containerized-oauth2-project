@@ -11,7 +11,7 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
 
 # enable corepack so pnpm is available
-RUN corepack enable && corepack prepare pnpm@latest --activate \
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm@latest --activate \
     && npm install -g npm-check-updates sort-package-json
 
 WORKDIR /usr/src/app

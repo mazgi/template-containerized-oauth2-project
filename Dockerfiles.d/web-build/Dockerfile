@@ -9,7 +9,7 @@
 # --- web build stage -------------------------------------------------------
 FROM node:26-bookworm-slim AS web-builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm@latest --activate
 
 WORKDIR /usr/src/app
 

@@ -1,7 +1,9 @@
 FROM mcr.microsoft.com/playwright:v1.65.1
 
-RUN corepack enable \
-    && npm install -g npm-check-updates sort-package-json
+# The Playwright image preinstalls yarn 1.x, whose bins collide with corepack's shims.
+RUN npm uninstall -g yarn \
+    && npm install -g corepack npm-check-updates sort-package-json \
+    && corepack enable
 
 ARG UID=1000
 ARG GID=1000
