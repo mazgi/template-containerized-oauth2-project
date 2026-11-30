@@ -1,4 +1,3 @@
-import { existsSync } from 'fs';
 import * as path from 'path';
 import { Module } from '@nestjs/common';
 import { AcceptLanguageResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
@@ -9,11 +8,9 @@ import { ItemsModule } from './items/items.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 
-// Compiled: __dirname = dist/src/ → ../i18n = dist/i18n/
-// ts-jest:  __dirname = src/      → ./i18n  = src/i18n/
-const i18nPath = existsSync(path.join(__dirname, '..', 'i18n'))
-  ? path.join(__dirname, '..', 'i18n')
-  : path.join(__dirname, 'i18n');
+// Compiled: __dirname = dist/ → dist/i18n/ (rootDir is pinned to ./src)
+// ts-jest:  __dirname = src/  → src/i18n/
+const i18nPath = path.join(__dirname, 'i18n');
 
 @Module({
   imports: [

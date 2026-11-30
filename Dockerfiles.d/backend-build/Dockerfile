@@ -1,8 +1,30 @@
 # Production Dockerfile for the NestJS backend
 # suitable for Cloud Run or any container-hosted environment.
 
+# --- compile stage (build host's native platform) --------------------------
+# Generates the Prisma client and compiles TypeScript. Both outputs are
+# platform-independent JS, so this runs natively on the build host
+# ($BUILDPLATFORM) and the results are copied into each target-arch image.
+# Running `prisma generate` under QEMU-emulated arm64 corrupts Prisma's
+# internal JSON ("Unable to parse JSON ... [Context: getDmmf]").
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS compile
+
+RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g corepack && corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /usr/src/app
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY tsconfig.json nest-cli.json ./
+RUN pnpm install --frozen-lockfile
+
+COPY . ./
+RUN pnpm prisma:generate && pnpm build
+
 # --- dependencies stage ----------------------------------------------------
-# Installs all dependencies (including dev) and generates Prisma client.
+# Installs all dependencies (including dev) for the target platform.
 # Used as the base for both the runtime builder and the db-push job.
 FROM node:26-bookworm-slim AS deps
 
@@ -26,8 +48,8 @@ RUN pnpm install --frozen-lockfile
 # copy the rest of the backend sources
 COPY . ./
 
-# generate prisma client and compile typescript
-RUN pnpm prisma:generate
+# prisma client generated natively in the compile stage
+COPY --from=compile /usr/src/app/src/generated ./src/generated
 
 # --- db-push stage (Cloud Run Job for schema sync) -------------------------
 # Lightweight image with Prisma CLI to run `prisma db push` against Cloud SQL.
@@ -70,7 +92,8 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node ./scripts/apply-session-tabl
 # --- build stage -----------------------------------------------------------
 FROM deps AS builder
 
-RUN pnpm build
+# compiled natively in the compile stage
+COPY --from=compile /usr/src/app/dist ./dist
 
 # remove dev dependencies to shrink the image (pnpm prune does this)
 RUN CI=true pnpm prune --prod
@@ -93,6 +116,5 @@ ENV GIT_SHA=$GIT_SHA
 ENV PORT=4000
 EXPOSE 4000
 
-# nest build outputs to dist/src/ because prisma.config.ts at the project root
-# causes TypeScript to infer rootDir as "." instead of "./src".
-CMD ["dist/src/main"]
+# tsconfig.build.json pins rootDir to ./src, so nest build outputs dist/main.js.
+CMD ["dist/main"]
