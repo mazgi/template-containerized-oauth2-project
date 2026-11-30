@@ -13,7 +13,7 @@ RUN npm install -g corepack && corepack enable && corepack prepare pnpm@latest -
 
 WORKDIR /usr/src/app
 
-COPY pnpm-lock.yaml package.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN pnpm install --frozen-lockfile
 
 COPY . ./
