@@ -6,12 +6,12 @@ Check and update `FROM` lines in all Dockerfiles under `Dockerfiles.d/`:
 
 | Image | Files |
 |-------|-------|
-| `node:24-bookworm-slim` | backend/Dockerfile, web/Dockerfile, backend-build/Dockerfile, web-build/Dockerfile |
-| `node:24` (if used) | Check all Dockerfiles |
+| `node:26-bookworm-slim` | backend/Dockerfile, web/Dockerfile, backend-build/Dockerfile, web-build/Dockerfile |
+| `node:26` (if used) | Check all Dockerfiles |
 | `mcr.microsoft.com/playwright:v<VERSION>` | web-e2e-tests/Dockerfile — **MUST update `web/e2e-tests/package.json` `@playwright/test` to the same version simultaneously** |
 | `cgr.dev/chainguard/go` | web-build/Dockerfile |
 | `gcr.io/distroless/static-debian12` | web-build/Dockerfile |
-| `gcr.io/distroless/nodejs24-debian12` | backend-build/Dockerfile |
+| `gcr.io/distroless/nodejs26-debian13` | backend-build/Dockerfile |
 | `hashicorp/terraform` | iac/Dockerfile |
 
 For Node.js, check the latest LTS major version. For Playwright, check `npm view @playwright/test version` and use that version for **both** the Docker image tag and the package.json pin — they must always be identical. For others, check their registries.

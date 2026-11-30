@@ -7,7 +7,7 @@
 #   3. runner       — Google Distroless: just the binary + static files
 
 # --- web build stage -------------------------------------------------------
-FROM node:24-bookworm-slim AS web-builder
+FROM node:26-bookworm-slim AS web-builder
 
 RUN corepack enable && corepack prepare pnpm@latest --activate
 

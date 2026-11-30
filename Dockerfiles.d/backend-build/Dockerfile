@@ -4,7 +4,7 @@
 # --- dependencies stage ----------------------------------------------------
 # Installs all dependencies (including dev) and generates Prisma client.
 # Used as the base for both the runtime builder and the db-push job.
-FROM node:24-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 
 # openssl is required by Prisma to detect the correct engine binary
 RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
@@ -32,7 +32,7 @@ RUN pnpm prisma:generate
 # --- db-push stage (Cloud Run Job for schema sync) -------------------------
 # Lightweight image with Prisma CLI to run `prisma db push` against Cloud SQL.
 # Build with: docker build --target db-push ...
-FROM node:24-bookworm-slim AS db-push
+FROM node:26-bookworm-slim AS db-push
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
@@ -51,7 +51,7 @@ CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node ./scripts/apply-
 # --- db-migrate stage (Cloud Run Job for production migrations) ------------
 # Runs `prisma migrate deploy` to apply pending migrations.
 # Build with: docker build --target db-migrate ...
-FROM node:24-bookworm-slim AS db-migrate
+FROM node:26-bookworm-slim AS db-migrate
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
@@ -76,7 +76,7 @@ RUN pnpm build
 RUN CI=true pnpm prune --prod
 
 # --- runtime stage ---------------------------------------------------------
-FROM gcr.io/distroless/nodejs24-debian12:nonroot AS runner
+FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runner
 
 WORKDIR /usr/src/app
 

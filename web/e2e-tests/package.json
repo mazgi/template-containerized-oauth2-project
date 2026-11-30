@@ -9,10 +9,10 @@
     "test:ui": "playwright test --ui"
   },
   "dependencies": {
-    "otpauth": "^9.5.2"
+    "otpauth": "^9.6.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
-    "@types/node": "^26.6.2"
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.11"
   }
 }
