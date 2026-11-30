@@ -10,7 +10,7 @@
     "prisma:push": "prisma db push",
     "prisma:studio": "prisma studio",
     "start": "node dist/main",
-    "test:e2e": "jest --config test/jest-e2e.json --runInBand"
+    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config test/jest-e2e.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
