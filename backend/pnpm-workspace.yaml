@@ -4,6 +4,8 @@ allowBuilds:
   '@scarf/scarf': false
   prisma: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - nodemailer@10.6.2
 overrides:
   effect@<=3.22.0: ^3.22.1
   glob@>=9.0.0 <=14.0.1: ^14.0.2
